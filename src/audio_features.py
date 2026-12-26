@@ -82,6 +82,71 @@ def crop_audio(
     return audio[s_idx:e_idx]
 
 
+def trim_silence_bounds(
+    audio: np.ndarray,
+    sample_rate: int = 16000,
+    frame_ms: float = 20.0,
+    hop_ms: float = 10.0,
+    rel_threshold: float = 0.08,
+    abs_min_rms: float = 0.005,
+    pad_ms: float = 30.0,
+) -> Tuple[float, float]:
+    """Tìm vùng có tiếng nói [speech_start_sec, speech_end_sec] bằng năng lượng RMS (VAD đơn giản).
+
+    Mục đích: loại bỏ khoảng lặng dài ở đầu/cuối câu hoặc trong từng segment trước khi
+    tính log-Mel + CMVN (tránh lệch mean/std làm hỏng nhận dạng từ đầu/cuối câu).
+    """
+    duration = len(audio) / float(sample_rate)
+    if len(audio) == 0:
+        return 0.0, 0.0
+
+    frame_len = max(1, int(round(sample_rate * frame_ms / 1000.0)))
+    hop_len = max(1, int(round(sample_rate * hop_ms / 1000.0)))
+    if len(audio) < frame_len:
+        return 0.0, duration
+
+    rms_vals = []
+    for start in range(0, len(audio) - frame_len + 1, hop_len):
+        chunk = audio[start : start + frame_len]
+        rms_vals.append(float(np.sqrt(np.mean(chunk * chunk) + 1e-12)))
+
+    rms = np.asarray(rms_vals, dtype=np.float32)
+    peak_rms = float(np.percentile(rms, 95))
+    thr = max(abs_min_rms, peak_rms * rel_threshold)
+    active = np.where(rms >= thr)[0]
+    if len(active) == 0:
+        return 0.0, duration
+
+    pad_sec = pad_ms / 1000.0
+    s_sec = max(0.0, (int(active[0]) * hop_len) / float(sample_rate) - pad_sec)
+    e_sec = min(duration, (int(active[-1]) * hop_len + frame_len) / float(sample_rate) + pad_sec)
+    if e_sec <= s_sec:
+        return 0.0, duration
+    return s_sec, e_sec
+
+
+def trim_segment_silence(
+    seg_wav: np.ndarray,
+    sample_rate: int = 16000,
+    rel_threshold: float = 0.08,
+    abs_min_rms: float = 0.005,
+    pad_ms: float = 30.0,
+) -> np.ndarray:
+    """Cắt bỏ khoảng lặng thừa hai đầu của 1 segment từ trước khi đưa vào WordRecognizer."""
+    s_sec, e_sec = trim_silence_bounds(
+        seg_wav,
+        sample_rate=sample_rate,
+        rel_threshold=rel_threshold,
+        abs_min_rms=abs_min_rms,
+        pad_ms=pad_ms,
+    )
+    s_idx = max(0, int(round(s_sec * sample_rate)))
+    e_idx = min(len(seg_wav), int(round(e_sec * sample_rate)))
+    if e_idx <= s_idx:
+        return seg_wav
+    return seg_wav[s_idx:e_idx]
+
+
 def _hz_to_mel(hz: np.ndarray) -> np.ndarray:
     return 2595.0 * np.log10(1.0 + hz / 700.0)
 

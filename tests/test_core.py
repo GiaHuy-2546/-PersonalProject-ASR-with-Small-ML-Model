@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.audio_features import LogMelExtractor, crop_audio, frame_to_time, time_to_frame
+from src.audio_features import LogMelExtractor, crop_audio, frame_to_time, time_to_frame, trim_segment_silence
+from src.ngram_lm import SimpleNgramLM
 from src.boundary_labels import (
     boundaries_to_segments,
     make_boundary_targets,
@@ -132,3 +133,28 @@ def test_model_shapes_and_masking():
     scores = c_model(cand_ids, cand_lps, seq_mask, cand_mask)
     assert scores.shape == (2, 4, 5)
     assert torch.all(scores[:, :, 4] < -1e8)
+
+
+def test_trim_segment_silence():
+    sr = 16000
+    sil = np.zeros(int(0.5 * sr), dtype=np.float32)
+    t = np.linspace(0, 0.25, int(0.25 * sr), endpoint=False, dtype=np.float32)
+    tone = 0.5 * np.sin(2 * np.pi * 440.0 * t)
+    wav = np.concatenate([sil, tone, sil])
+    trimmed = trim_segment_silence(wav, sample_rate=sr, pad_ms=30.0)
+    # Sau khi cắt, độ dài phải gần với 0.25s + 2*0.03s = 0.31s (ngắn hơn rất nhiều so với 1.25s)
+    assert len(trimmed) < 0.45 * sr
+    assert len(trimmed) > 0.22 * sr
+
+
+def test_simple_ngram_lm():
+    lm = SimpleNgramLM()
+    lm.fit(["bật đèn lên", "bật đèn lên", "tắt đèn đi", "bật quạt lên"])
+    # Khi acoustic hơi phân vân giữa "nên" và "lên" sau "bật đèn", LM phải chọn "lên"
+    decoded = lm.decode_top_k(
+        cand_words=[["bật", "mở"], ["đèn", "cửa"], ["nên", "lên"]],
+        cand_log_probs=[[-0.1, -2.0], [-0.1, -2.0], [-0.6, -0.7]],
+        lm_weight=0.5,
+    )
+    assert decoded == ["bật", "đèn", "lên"]
+

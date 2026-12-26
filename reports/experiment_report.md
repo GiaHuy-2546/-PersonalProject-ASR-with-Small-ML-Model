@@ -60,6 +60,21 @@ Training improvements over the 400-utt CPU slice:
    - With only `10,441` VIVOS sentences, a 2-layer Transformer from scratch also has limited Vietnamese language modeling capacity.
    - **Fix**: Combine **clean Vietnamese text n-gram / Masked-LM prior** (trained on more Vietnamese text) or **out-of-fold candidates** with `WordRecognizer` log-probabilities.
 
+### End-to-End Fix Verification (Official VIVOS Test, `760` utts, `7,722` syllables, local CPU `RTF = 0.0165`)
+
+After diagnosing TWO bugs in `B1` inference:
+1. Leading/trailing silence passed into first/last segments broke per-segment Log-Mel CMVN → fixed with energy-based `trim_segment_silence()` (VAD).
+2. `crop_pad_ms = +30ms` applied on **predicted midpoint boundaries** leaked `50–80ms` into neighboring syllables → fixed by setting `crop_pad_ms = 0.0`.
+
+| System | WER | Edits/Words | CER | Note |
+|---|---:|---:|---:|---|
+| `B1_old (no VAD, pad=+30ms)` | `0.8133` | `6280 / 7722` | `0.7630` | Baseline buggy inference |
+| `B1 + VAD (pad=+30ms)` | `0.7606` | `5873 / 7722` | `0.6616` | Silence trimmed |
+| `B1 + VAD (pad=+10ms)` | `0.6194` | `4783 / 7722` | `0.4660` | Reduced neighbor leak |
+| **`B1 + VAD (pad=0.0ms)`** | **`0.5825`** | **`4498 / 7722`** | **`0.4225`** | **`-23.1%` WER / `-34.1%` CER (zero retraining!)** |
+| **`B2 + VAD (pad=0.0ms) + SimpleNgramLM`** | **`0.5089`** | **`3930 / 7722`** | **`0.3857`** | **`-30.4%` WER / `-37.7%` CER (zero retraining!)** |
+| `B0_oracle_bounds_word_only` (ref) | `0.3260` | `2517 / 7722` | `0.1762` | Upper reference without LM |
+
 ---
 
 ## 3. Initial Synthetic Fixture Verification (CPU)

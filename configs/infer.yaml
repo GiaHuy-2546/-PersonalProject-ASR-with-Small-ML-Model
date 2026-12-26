@@ -14,9 +14,10 @@ hop_length_ms: 10.0
 
 # Boundary decoding
 boundary_threshold: 0.45
-min_spacing_ms: 120.0
+min_spacing_ms: 110.0
 smooth_frames: 3
 min_segment_ms: 80.0
 max_segment_ms: 1500.0
-crop_pad_ms: 30.0
+crop_pad_ms: 0.0        # BoundaryDetector already predicts midpoint between words; >0 leaks into neighbors!
+trim_silence: true      # Energy-based VAD trims leading/trailing silence before Log-Mel CMVN
 top_k: 5

@@ -9,7 +9,7 @@ import numpy as np
 import torch
 import yaml
 
-from .audio_features import LogMelExtractor, crop_audio, load_wav_mono
+from .audio_features import LogMelExtractor, crop_audio, load_wav_mono, trim_segment_silence
 from .boundary_labels import boundaries_to_segments, pick_boundary_peaks
 from .data_manifest import load_vocab
 from .model_boundary import BoundaryDetector
@@ -85,15 +85,21 @@ class WordCentricASR:
 
     @torch.no_grad()
     def recognize_segments(
-        self, audio: np.ndarray, segments: Sequence[Tuple[float, float]]
+        self,
+        audio: np.ndarray,
+        segments: Sequence[Tuple[float, float]],
+        trim_silence: bool | None = None,
     ) -> Tuple[List[List[int]], List[List[float]]]:
         top_k = int(self.cfg.get("top_k", 5))
         pad_ms = float(self.cfg.get("crop_pad_ms", 30.0))
+        do_trim = bool(self.cfg.get("trim_silence", True)) if trim_silence is None else trim_silence
 
         all_ids: List[List[int]] = []
         all_log_probs: List[List[float]] = []
         for s, e in segments:
             seg_wav = crop_audio(audio, s, e, sample_rate=self.sample_rate, pad_ms=pad_ms)
+            if do_trim:
+                seg_wav = trim_segment_silence(seg_wav, sample_rate=self.sample_rate, pad_ms=pad_ms)
             feats = self.extractor(seg_wav).unsqueeze(0).to(self.device)
             logits, _emb = self.word_model(feats)
             log_probs = torch.log_softmax(logits[0], dim=-1)
