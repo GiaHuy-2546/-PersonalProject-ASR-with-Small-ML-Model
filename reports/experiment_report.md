@@ -31,7 +31,38 @@ Training improvements over the 400-utt CPU slice:
 
 ---
 
-## 2. Initial Synthetic Fixture Verification (CPU)
+## 2. Stage 2 — `ContextRefiner` & End-to-End B0 / B1 / B2 (Official VIVOS Test, `760` utts)
+
+- Total model parameters: **`1,698,410`** (`96,193` boundary + `999,720` word + `602,497` context)
+- Candidate stats (`word_best.pt`, `top_k=5`):
+  - `train` (`10,441` utts): `in_vocab_top1 = 89.43%`, `in_vocab_top5 = 99.10%`
+  - `dev` (`1,048` utts): `in_vocab_top1 = 75.80%`, `in_vocab_top5 = 95.80%`
+  - `test` (`760` utts): `in_vocab_top1 = 71.03%`, `in_vocab_top5 = 93.56%`
+- Context reranker (`tokens_in_top5 = 6,856` on test, oracle bounds):
+  - `raw_acc = 0.7592` -> `refined_acc = 0.7585` (`fixed = 103`, `broken = 108`, `net_gain = -5`)
+  - On `dev` (`10,207` tokens): `raw_acc = 0.7912` -> `refined_acc = 0.7937` (`fixed = 170`, `broken = 145`, `net_gain = +25`)
+
+### End-to-End WER / CER (official VIVOS test, `7,722` syllables)
+| System | WER | Edits/Words | CER | Edits/Chars |
+|---|---:|---:|---:|---:|
+| `B0_oracle_bounds_word_only` | **`0.3260`** | `2517 / 7722` | **`0.1762`** | `4547 / 25809` |
+| `B0c_oracle_bounds_plus_context` | `0.3266` | `2522 / 7722` | `0.1772` | `4573 / 25809` |
+| `B1_pred_bounds_word_only` | `0.8133` | `6280 / 7722` | `0.7630` | `19691 / 25809` |
+| `B2_pred_bounds_plus_context` | `0.8183` | `6319 / 7722` | `0.7786` | `20094 / 25809` |
+
+### Root-Cause Analysis (2 key findings!)
+1. **Why B1 jumped from `32.6%` WER (B0) to `81.3%` WER despite `Boundary F1@50ms = 0.9807`:**
+   - `bounds_to_segs()` sets `pts = [0.0] + inner + [dur]`, passing **leading & trailing silence (0.5–1.8s)** directly into the first & last word segments, and internal pauses into neighboring segments.
+   - Because `LogMelExtractor` applies **per-segment CMVN**, long silence completely shifts the spectrogram mean/std — causing nearly every sentence's last word to collapse to `"người"` and first word to be misclassified.
+   - **Fix**: Add lightweight **energy-based silence trimming (VAD)** around utterance edges & inside long gaps before feeding each segment to `WordRecognizer` (and verify immediately against B0!).
+2. **Why `ContextRefiner` stayed roughly neutral (`fixed=103, broken=108`):**
+   - `WordRecognizer` has an **18.4% train–test gap** (`89.43%` train top-1 vs `71.03%` test top-1). Training `ContextRefiner` on `train` candidates gave it too few realistic acoustic errors, so it mostly learned to preserve `top-1`.
+   - With only `10,441` VIVOS sentences, a 2-layer Transformer from scratch also has limited Vietnamese language modeling capacity.
+   - **Fix**: Combine **clean Vietnamese text n-gram / Masked-LM prior** (trained on more Vietnamese text) or **out-of-fold candidates** with `WordRecognizer` log-probabilities.
+
+---
+
+## 3. Initial Synthetic Fixture Verification (CPU)
 
 - Dataset: `synthetic_fixture` (20 syllables, speaker-disjoint: 6 train / 2 dev / 2 test, NOT real speech)
 - Total params: `170,715` | CPU RTF: `0.0253`
