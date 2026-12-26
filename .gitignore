@@ -4,8 +4,13 @@ __pycache__/
 *.pyc
 artifacts/
 data/
+outputs/
 *.wav
 *.pt
 *.pth
+*.mp3
+*.mp4
 *.zip
+*.srt
 .pytest_cache/
+*:Zone.Identifier

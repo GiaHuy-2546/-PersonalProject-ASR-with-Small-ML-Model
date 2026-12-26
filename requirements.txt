@@ -1,7 +1,4 @@
-# Core dependencies for Word-Centric Vietnamese ASR (MVP)
-# Installed via uv in .venv (Python 3.12)
-# Default uses CPU wheels for lightweight inference.
-# For CUDA training later: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+# Core dependencies for MiniASR (Word-Centric Vietnamese ASR)
 torch>=2.5
 torchaudio>=2.5
 numpy>=1.26
@@ -9,3 +6,13 @@ scipy>=1.13
 soundfile>=0.12
 PyYAML>=6.0
 pytest>=8.0
+
+# Optional / data prep & Kaggle & YouTube subtitle tool
+huggingface_hub>=0.25
+pyarrow>=17.0
+transformers>=4.45
+datasets>=3.0
+kaggle>=1.6
+python-dotenv>=1.0
+yt-dlp>=2025.1
+imageio-ffmpeg>=0.5

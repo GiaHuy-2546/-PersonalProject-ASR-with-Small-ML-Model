@@ -1,40 +1,49 @@
-# MiniASR — Word-Centric Vietnamese ASR (MVP)
+# MiniASR — Word-Centric Vietnamese ASR
 
-Nguyên mẫu ASR tiếng Việt theo hướng **nhận dạng từng từ (word-centric)**, triển khai đúng theo [word_centric_vietnamese_asr_pipeline.md](word_centric_vietnamese_asr_pipeline.md):
+Hệ thống nhận dạng tiếng nói tiếng Việt **từng âm tiết (word-centric)** gọn nhẹ, chạy CPU local (~**3.15M tham số neural**, ~**12 MB**), không dùng Whisper hay LLM:
 
 ```text
-Audio (16 kHz mono)
-  -> log-Mel spectrogram (src/audio_features.py)
-  -> Boundary Detector (src/model_boundary.py)
-  -> Proposed word segments
-  -> Word Recognizer (src/model_word.py) -> top-K candidates + scores
-  -> Context Refiner (src/model_context.py)
-  -> Final transcript JSON (src/pipeline.py)
+Audio 16kHz mono
+  -> 64-bin Log-Mel Spectrogram
+  -> [Model 1] BoundaryDetectorV4 (104K params, 3 lớp: silence / inside_word / boundary)
+  -> [Model 2] WordRecognizerV4   (3.05M params, ResConv + 3×BiGRU + AttentivePool + Aux Char CTC)
+  -> [Model 3] SimpleNgramLM      (trigram/bigram/unigram nội suy, beam search)
+  -> Transcript tiếng Việt
 ```
 
-## Cấu trúc dễ học (mỗi bước = 1 file)
+## Kết quả thực tế (**MiniASR v4**)
+| Tập đánh giá | `B1` (word only) | **`B2` (+ SimpleNgramLM)** | `B1_char_ctc` | `avg_seg_ratio` |
+|---|---:|---:|---:|---:|
+| **VIVOS test** (`760` câu, in-domain) | `0.3020` WER (`0.1784` CER) | **`0.2041` WER (`0.1275` CER)** | `0.4618` WER (`0.2231` CER) | `1.0013` |
+| **FLEURS `vi_vn/validation`** (`250` câu, zero-shot OOD) | `0.6210` WER (`0.4396` CER) | **`0.5573` WER (`0.4033` CER)** | `0.7812` WER (`0.4716` CER) | `1.0215` |
 
-- `src/text_utils.py`: chuẩn hoá Unicode NFC (giữ thanh điệu), tách âm tiết (`syllable`) / từ ghép (`lexical_word`), tính WER & CER.
-- `src/data_manifest.py`: đọc/ghi/kiểm tra manifest JSONL, xây vocab, chia train/dev/test theo người nói (`speaker-disjoint`).
-- `src/audio_features.py`: đọc/ghi WAV mono 16kHz (không phụ thuộc `ffmpeg`), tự tạo Mel filterbank + log-Mel spectrogram, đổi frame ↔ giây.
-- `src/boundary_labels.py`: tạo nhãn ranh giới mềm (Gaussian/tam giác), làm mượt & tìm đỉnh (peak picking), khớp 1-1 & tính Boundary F1.
-- `src/model_boundary.py`: CNN 1D + BiGRU dự đoán xác suất ranh giới theo từng frame.
-- `src/model_word.py`: CNN 1D + BiGRU + Masked Mean / Attentive Pooling phân loại âm tiết/từ.
-- `src/model_context.py`: Transformer Encoder nhỏ chấm điểm lại top-K ứng viên.
-- `src/pipeline.py`: ghép 3 mô hình chạy suy luận end-to-end trên CPU -> JSON.
+Xem đầy đủ quá trình thử nghiệm (v1 → v4) trong [reports/experiment_report.md](reports/experiment_report.md).
 
-## Chạy từng bước
+## Sử dụng nhanh
 
 ```bash
 source .venv/bin/activate
+
+# 1. Demo ghi âm trực tiếp bằng micro trên trình duyệt (http://localhost:7860)
+python scripts/11_demo_v4_web.py
+
+# 2. Tải video/MP3 YouTube -> ASR bằng MiniASR v4 -> xuất .srt & gắn sub trực tiếp vào MP4
+python scripts/youtube_sub.py                                     # chế độ hỏi tương tác
+python scripts/youtube_sub.py --url "https://youtu.be/..." --mode video
+python scripts/youtube_sub.py --url "https://youtu.be/..." --mode mp3
+
+# 3. Unit tests
 pytest -q
-python scripts/01_prepare_data.py --config configs/data.yaml
-python scripts/02_train_boundary.py --config configs/boundary.yaml
-python scripts/03_train_word.py --config configs/word.yaml
-python scripts/04_make_candidates.py --config configs/candidates.yaml
-python scripts/05_train_context.py --config configs/context.yaml
-python scripts/06_infer.py --audio data/synthetic/test/test_syn_spk09_000.wav --config configs/infer.yaml
-python scripts/07_evaluate.py --config configs/eval.yaml
 ```
 
-> **Lưu ý dữ liệu**: Bước MVP mặc định dùng bộ **`synthetic_fixture`** (20 âm tiết tự sinh) để kiểm chứng kiến trúc, unit tests và luồng train/eval. Để đánh giá trên tiếng Việt tự nhiên thật, cần chuẩn bị dữ liệu thật (ví dụ VIVOS / Common Voice + căn chỉnh offline bằng MFA).
+## Cấu trúc thư mục chính
+- `src/`: các module lõi dễ đọc, dễ tự code tay lại (`audio_features.py`, `boundary_labels.py`, `model_v3.py`, `model_v4.py`, `ngram_lm.py`, `text_utils.py`, `data_manifest.py`, `pipeline.py`).
+- `scripts/`:
+  - `11_demo_v4_web.py`: demo ghi âm trực tiếp từ trình duyệt (CPU local).
+  - `youtube_sub.py`: tool YouTube → MiniASR v4 → `.srt` / `*_sub.mp4`.
+  - `01..07`: pipeline gốc chuẩn hoá/train/eval.
+  - `10_eval_ood_fleurs.py`: script chấm chéo OOD trên `google/fleurs`.
+  - `push_kaggle_v4.py`: push job train v4 lên Kaggle GPU.
+- `kaggle_job/train_v4_multidataset_gpu.py`: script huấn luyện v4 trên Kaggle Tesla T4 (VIVOS + FPT-FOSD + ViMD).
+- `reports/`: báo cáo và JSON kết quả thực nghiệm (đã lưu đầy đủ lịch sử v1 → v4).
+- `artifacts/kaggle_v4/miniasr_v4/`: checkpoint v4 hiện hành (ignored trên git).
