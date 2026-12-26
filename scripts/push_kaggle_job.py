@@ -23,11 +23,12 @@ os.environ["KAGGLE_USERNAME"] = username
 from kaggle.api.kaggle_api_extended import KaggleApi
 
 job_dir = ROOT / "kaggle_job"
-slug = "miniasr-vivos-word-gpu"
+slug = os.getenv("KAGGLE_SLUG", "miniasr-vivos-word-gpu-v2")
+code_file = os.getenv("KAGGLE_CODE_FILE", "train_from_git_runner.py")
 meta = {
     "id": f"{username}/{slug}",
-    "title": "MiniASR VIVOS Word GPU",
-    "code_file": "train_word_vivos_gpu.py",
+    "title": "MiniASR VIVOS Word GPU v2",
+    "code_file": code_file,
     "language": "python",
     "kernel_type": "script",
     "is_private": True,

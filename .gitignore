@@ -7,4 +7,5 @@ data/
 *.wav
 *.pt
 *.pth
+*.zip
 .pytest_cache/

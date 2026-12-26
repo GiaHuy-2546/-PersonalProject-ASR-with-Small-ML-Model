@@ -52,6 +52,7 @@ class WordRecognizer(nn.Module):
         n_mels: int = 40,
         cnn_channels: int = 32,
         gru_hidden: int = 48,
+        gru_layers: int = 1,
         embed_dim: int = 64,
         pooling: str = "attentive",
         dropout: float = 0.15,
@@ -61,9 +62,10 @@ class WordRecognizer(nn.Module):
         self.gru = nn.GRU(
             input_size=cnn_channels,
             hidden_size=gru_hidden,
-            num_layers=1,
+            num_layers=gru_layers,
             batch_first=True,
             bidirectional=True,
+            dropout=dropout if gru_layers > 1 else 0.0,
         )
         feat_dim = gru_hidden * 2
         if pooling == "mean":
