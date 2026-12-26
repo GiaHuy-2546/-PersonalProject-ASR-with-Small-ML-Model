@@ -115,8 +115,11 @@ def decode_3class_to_segments(
     min_sp_ms: float = 110.0,
     bound_thr: float = 0.35,
     sil_thr: float = 0.55,
+    max_segment_sec: float = 0.85,
 ) -> List[Tuple[float, float]]:
-    """Tách đoạn từ chỉ dựa trên xác suất 3 lớp (silence / inside_word / boundary)."""
+    """Tách đoạn từ chỉ dựa trên xác suất 3 lớp (silence / inside_word / boundary).
+    Có chặn `max_segment_sec` để tránh nuốt 5-8s tiếng nền/nói chậm thành 1 âm tiết duy nhất.
+    """
     num_frames = probs.shape[0]
     if num_frames == 0:
         return []
@@ -161,7 +164,19 @@ def decode_3class_to_segments(
             b2 = min(b, (fa + int(act_sub[-1]) + 1) * hop_s)
             if (b2 - a2) >= 0.05:
                 a, b = a2, b2
-        segs.append((a, b))
+        # Nếu 1 đoạn vẫn quá dài (nói chậm + tiếng nền), tách tại frame p_sil hoặc p_b cao nhất
+        while (b - a) > max_segment_sec:
+            fa = max(0, int(round((a + 0.15) / hop_s)))
+            fb = min(num_frames, int(round((a + max_segment_sec) / hop_s)))
+            if fb <= fa + 1:
+                break
+            score = p_sil[fa:fb] + sm[fa:fb]
+            split_i = fa + int(np.argmax(score))
+            split_t = split_i * hop_s
+            segs.append((a, split_t))
+            a = split_t
+        if (b - a) >= 0.05:
+            segs.append((a, b))
     return segs
 
 
