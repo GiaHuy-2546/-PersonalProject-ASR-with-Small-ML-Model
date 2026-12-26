@@ -1,0 +1,147 @@
+{
+  "train_counts": {
+    "vivos": 10441,
+    "fpt_fosd": 16000,
+    "vimd": 305,
+    "total": 26746
+  },
+  "vocab_size": 3229,
+  "n_mels": 64,
+  "parameters": {
+    "boundary_v4": 104131,
+    "word_v4": 3050758,
+    "total_neural": 3154889
+  },
+  "vivos_test_in_domain": {
+    "n_utts": 760,
+    "avg_seg_ratio": 1.0013,
+    "B1_word_v4": {
+      "wer": 0.302,
+      "wer_edits": 2332,
+      "wer_total_words": 7722,
+      "cer": 0.1784,
+      "cer_edits": 4605,
+      "cer_total_chars": 25809
+    },
+    "B1_char_ctc": {
+      "wer": 0.4618,
+      "wer_edits": 3566,
+      "wer_total_words": 7722,
+      "cer": 0.2231,
+      "cer_edits": 5757,
+      "cer_total_chars": 25809
+    },
+    "B2_word_v4_plus_LM": {
+      "wer": 0.2041,
+      "wer_edits": 1576,
+      "wer_total_words": 7722,
+      "cer": 0.1275,
+      "cer_edits": 3291,
+      "cer_total_chars": 25809
+    },
+    "samples": [
+      {
+        "ref": "nửa vòng trái đất hơn bảy năm",
+        "B1": "nữa vòng trái đất hơn bảy nam",
+        "B2": "nửa vòng trái đất hơn bảy năm",
+        "CTC": "nữa vòng trái đất hơn bậy năm"
+      },
+      {
+        "ref": "bốn chiếc trống đại phèng la",
+        "B1": "bốn chiếc trống đại sàn la",
+        "B2": "bốn chiếc trống đại sàn la",
+        "CTC": "buốn chiếc trống đại sèn la"
+      },
+      {
+        "ref": "của những thế lực hùng mạnh",
+        "B1": "của những thế lực khủng mình",
+        "B2": "của những thế lực không mình",
+        "CTC": "của những thê lực khùng mành"
+      },
+      {
+        "ref": "ông nhặt nó lên",
+        "B1": "ông nhạc nó lên",
+        "B2": "ông nhạc nó lên",
+        "CTC": "ông nhặt nó lên"
+      },
+      {
+        "ref": "thế nhưng khi giá phôi thép thế giới cao dần",
+        "B1": "thế nhưng khi giả vội thể thế giới cao dần",
+        "B2": "thế nhưng khi giá hội thể thế giới cao dần",
+        "CTC": "thế nhưn khi giã phụi thể thế giới cào diàn"
+      },
+      {
+        "ref": "tên gọi tại địa phương là trắc thối",
+        "B1": "tên gọi tài địa phương là chắc thối",
+        "B2": "tên gọi tại địa phương là chắc thối",
+        "CTC": "tên gọi tài địp phương là trắc thối"
+      }
+    ]
+  },
+  "fleurs_val_ZERO_SHOT_OOD": {
+    "n_utts": 250,
+    "avg_seg_ratio": 1.0215,
+    "B1_word_v4": {
+      "wer": 0.621,
+      "wer_edits": 4252,
+      "wer_total_words": 6847,
+      "cer": 0.4396,
+      "cer_edits": 10346,
+      "cer_total_chars": 23534
+    },
+    "B1_char_ctc": {
+      "wer": 0.7812,
+      "wer_edits": 5349,
+      "wer_total_words": 6847,
+      "cer": 0.4716,
+      "cer_edits": 11098,
+      "cer_total_chars": 23534
+    },
+    "B2_word_v4_plus_LM": {
+      "wer": 0.5573,
+      "wer_edits": 3816,
+      "wer_total_words": 6847,
+      "cer": 0.4033,
+      "cer_edits": 9491,
+      "cer_total_chars": 23534
+    },
+    "samples": [
+      {
+        "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+        "B1": "một số loài nhóm vào như vô và không không con hay lấy gian xe lai sẽ với các dùng cầu vấn chúng ra cũng với xe các thì gian",
+        "B2": "một số loài nấm vào như vô và không không không hay lấy ra xe lại sẽ với các dùng cầu vấn chúng ra cũng với xe các thị gian",
+        "CTC": "mộm sho lài nóm vào nhu vo và không không ờg hy lấi gan xe lại sẽ với các nhùnm cầu vấn nuúng ra cũng xa sao cáh thi gn"
+      },
+      {
+        "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+        "B1": "điện thỏa với tinh nói trung không phải là sự thể thế cho điện thoại như động vì tâm phải ngoài trời và có tầm những thông thánh ở đơn về kinh thêm mới sử dụng được",
+        "B2": "điện thăm với tinh nói chung không phải là sự thể thế cho điện thoại như động vì tâm phải ngoài trời và có tầm những thông thấy ở nên về kinh thể nói sử dụng được",
+        "CTC": "điện thm với tinh nấy chung không phải là sự thể thế cha đến thọi nhn động vì tám phảo ngài chời rà có tầm những tông thánh tở đơn vớề tinh thìm mát sử dụng đợc"
+      },
+      {
+        "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+        "B1": "các sang thậm tủ không có thể được có là đầu có uống mực dù tôi đại có chúng trẻ hơn nhất nhiều cái sản phẩm thường tượng đưa sản sức hàng lại",
+        "B2": "các sản phẩm thủ công có thể được coi là đầu có uống một dù tôi đã có chúng trẻ hơn những nhiều cái sản phẩm thường tượng được sản xuất hàng lại",
+        "CTC": "các sam thấm tú không có thể tược có lở đầồ cỏ ổng mặt dềù tối đải có chúng chẻ hơn nhớt nhiệp cái sả thám tông tự đa sải xất hàng lạy"
+      },
+      {
+        "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+        "B1": "sau đó lan khai sinh những với người chính hát kết bản hay trang",
+        "B2": "sau đó đang khai sinh những với người chính hết các bạn hay tra",
+        "CTC": "tao đó lang khai xinh nhữu vai dời chênh hét kéc bản hai tram"
+      },
+      {
+        "ref": "bác sĩ moll nghĩ rằng một số bệnh nhân có thể đã bị lây rệp ở bệnh viện và ít nhất hai người là nhân viên y tế trong bệnh viện",
+        "B1": "bác xuyên mình nghĩ ngàn sự một sơ bánh nhân có thể đẹp bị lây dẹp ở tình viện và tỉnh nhất hàng người là những viên y cái chăm bình viện",
+        "B2": "bác sẽ mình nghĩ ngàn và một số bệnh nhân có thể đã bị lấy đẹp ở tình viện và tỉnh nhất hàng người là những viên y tế chăm bình viện",
+        "CTC": "bá xn mênh ngĩ ngàng sá một sơ bánh nhan có thể đem bị lây gẹp háở tình viện và ỉnh nhiất hàng người là nhưg vi ni cế chăm bình viền"
+      },
+      {
+        "ref": "tôi không biết bạn có nhận ra hay không nhưng hầu hết hàng hóa từ trung mỹ nhập khẩu vào nước này đều được miễn thuế",
+        "B1": "tôi không biết bé có nhận ra hơn sông thông hết hàng thế trông mỹ khẩu vào nước này điều được những thế",
+        "B2": "tôi không biết bạn có những ra hay sông không hết hàng thể trong mỹ khẩu vào nước này đi được những thế",
+        "CTC": "tôi không bí bé có những re hơn sông hông hết thàn thi trong mỹ khẩu mà nớc này điều được nững thế"
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ api = KaggleApi()
 api.authenticate()
 
 DS_ID = f"{username}/miniasr-vivos-stage1-artifacts"
-KERNEL_ID = f"{username}/miniasr-vivos-v4-multidataset"
+KERNEL_ID = f"{username}/miniasr-v4-multidataset-gpu"
 action = sys.argv[1] if len(sys.argv) > 1 else "push"
 
 if action == "push":

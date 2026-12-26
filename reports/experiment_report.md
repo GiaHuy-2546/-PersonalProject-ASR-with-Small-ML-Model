@@ -123,7 +123,26 @@ To verify the user's real-mic observation that `MiniASR v3` overfits to VIVOS ac
 
 ---
 
-## 5. Initial Synthetic Fixture Verification (CPU)
+## 5. MiniASR v4 — Multi-Dataset, 64-Mel, ResConv + 3×BiGRU + Mic Augmentation (Kaggle T4)
+
+- Training data: **`26,746` real Vietnamese utterances** (`10,441` VIVOS + `16,000` FPT-FOSD + `305` ViMD)
+- Model sizes: `BoundaryDetectorV4 = 104,131`, `WordRecognizerV4 = 3,050,758` (**total `3,154,889` params**, `vocab = 3,229`)
+- Note: only `305` ViMD utterances passed alignment/duration filtering; almost all diversity gain came from FPT-FOSD + speed/EQ/noise augmentation + 64-Mel ResConv+3×BiGRU.
+
+| Benchmark | Utts / Words | `avg_seg_ratio` | `B1` WER (CER) | `B1_char_ctc` WER (CER) | **`B2` (+ LM) WER (CER)** |
+|---|---:|---:|---:|---:|---:|
+| **VIVOS test (in-domain)** | `760 / 7,722` | `1.0013` | `0.3020` (`0.1784`) | `0.4618` (`0.2231`) | **`0.2041` (`0.1275`)** |
+| **FLEURS `vi_vn/validation` (OOD)** | `250 / 6,847` | `1.0215` | `0.6210` (`0.4396`) | `0.7812` (`0.4716`) | **`0.5573` (`0.4033`)** |
+
+### v3 → v4 Gains
+- **VIVOS test (`B2` WER)**: `0.3228` → **`0.2041`** (**`-11.87` points!**)
+- **VIVOS test (`B2` CER)**: `0.2074` → **`0.1275`** (**`-7.99` points!**)
+- **FLEURS ZERO-SHOT OOD (`B2` WER)**: `0.7225` → **`0.5573`** (**`-16.52` points!**)
+- **FLEURS ZERO-SHOT OOD (`B2` CER)**: `0.5492` → **`0.4033`** (**`-14.59` points!**)
+
+---
+
+## 6. Initial Synthetic Fixture Verification (CPU)
 
 - Dataset: `synthetic_fixture` (20 syllables, speaker-disjoint: 6 train / 2 dev / 2 test, NOT real speech)
 - Total params: `170,715` | CPU RTF: `0.0253`
