@@ -1,0 +1,18 @@
+# Config for 04_make_candidates.py
+seed: 42
+device: auto
+word_checkpoint: artifacts/word/best.pt
+vocab_path: artifacts/vocab.json
+manifest_train: data/manifests/train.jsonl
+manifest_dev: data/manifests/dev.jsonl
+manifest_test: data/manifests/test.jsonl
+output_dir: artifacts/candidates
+
+# Audio features
+sample_rate: 16000
+n_mels: 40
+win_length_ms: 25.0
+hop_length_ms: 10.0
+
+top_k: 5
+crop_pad_ms: 30.0

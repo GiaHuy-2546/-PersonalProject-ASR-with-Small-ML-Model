@@ -1,0 +1,35 @@
+# Config for 02_train_boundary.py
+seed: 42
+device: auto            # "auto", "cpu", or "cuda"
+manifest_train: data/manifests/train.jsonl
+manifest_dev: data/manifests/dev.jsonl
+output_dir: artifacts/boundary
+
+# Audio features (shared across models)
+sample_rate: 16000
+n_mels: 40
+win_length_ms: 25.0
+hop_length_ms: 10.0
+
+# Boundary target generation
+target_type: gaussian   # "gaussian" or "triangle"
+tolerance_ms: 40.0      # +/- around each internal word boundary
+
+# Model hyperparameters (keep small & readable)
+cnn_channels: 32
+gru_hidden: 48
+dropout: 0.1
+
+# Training
+epochs: 20
+batch_size: 16
+lr: 0.002
+weight_decay: 0.0001
+pos_weight: 3.0         # Upweight positive boundary frames
+grad_clip: 5.0
+early_stopping_patience: 6
+
+# Peak picking (tuned on dev only)
+threshold: 0.45
+min_spacing_ms: 120.0
+smooth_frames: 3

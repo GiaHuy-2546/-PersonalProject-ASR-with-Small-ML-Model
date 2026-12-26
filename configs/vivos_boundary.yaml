@@ -1,0 +1,35 @@
+# Config train Model 1 (BoundaryDetector) trên dữ liệu tiếng Việt THẬT (VIVOS 400 câu)
+seed: 42
+device: auto
+manifest_train: data/manifests/vivos_train.jsonl
+manifest_dev: data/manifests/vivos_dev.jsonl
+output_dir: artifacts/vivos_boundary
+
+# Audio features
+sample_rate: 16000
+n_mels: 40
+win_length_ms: 25.0
+hop_length_ms: 10.0
+
+# Boundary target generation
+target_type: gaussian
+tolerance_ms: 40.0
+
+# Model hyperparameters (nhỏ gọn ~120K params)
+cnn_channels: 64
+gru_hidden: 64
+dropout: 0.15
+
+# Training
+epochs: 20
+batch_size: 16
+lr: 0.002
+weight_decay: 0.0001
+pos_weight: 3.0
+grad_clip: 5.0
+early_stopping_patience: 6
+
+# Peak picking
+threshold: 0.45
+min_spacing_ms: 110.0
+smooth_frames: 3
