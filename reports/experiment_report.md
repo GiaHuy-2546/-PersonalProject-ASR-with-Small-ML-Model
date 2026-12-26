@@ -104,7 +104,26 @@ Upgrades tested:
 
 ---
 
-## 4. Initial Synthetic Fixture Verification (CPU)
+## 4. Zero-Shot Out-of-Domain Audit — `google/fleurs` (`vi_vn/validation`)
+
+To verify the user's real-mic observation that `MiniASR v3` overfits to VIVOS accents/recording conditions, we ran a **100% zero-shot cross-corpus evaluation** (no retraining, no fine-tuning) on **`google/fleurs` `vi_vn/validation`** (`250` utterances, `6,847` words, completely different speakers, microphones, and accents).
+
+| Benchmark | Utts / Words | `pred_segs / ref_word` | OOV rate | `B1` (word v3) | `B1` (char CTC) | `B2` (+ NgramLM) |
+|---|---:|---:|---:|---:|---:|---:|
+| **In-domain: VIVOS test** | `760 / 7,722` | `~1.00` | `~3%` | **`0.4139`** | `0.5579` | **`0.3228`** |
+| **OOD: FLEURS `vi_vn/validation`** | `250 / 6,847` | **`1.014`** | `5.2%` | **`0.7606`** (`CER=0.5659`) | `0.8780` (`CER=0.5674`) | **`0.7225`** (`CER=0.5492`) |
+
+### Key Diagnosis (Confirmed!)
+- **`BoundaryDetectorV3` (`96K` params) generalizes remarkably well** even zero-shot across datasets (`pred_segs / ref_word = 1.014`, CPU `RTF = 0.0126`).
+- **`WordRecognizerV3` (`1.12M` params) heavily overfits to VIVOS** (`+40.0%` WER jump on FLEURS: `0.3228` → `0.7225`). Causes:
+  1. Only ~15h / ~46 mostly Southern Vietnamese read-speech speakers in VIVOS.
+  2. No acoustic/channel augmentation (no EQ/mic simulation, no speed perturbation, no real background noise).
+  3. Small isolated-syllable crops are sensitive to speaker accent and microphone frequency response.
+- **Next step (v4)**: Train multi-dataset on **VIVOS + `doof-ferb/fpt_fosd` (~30h) + `google/fleurs` `vi_vn/train` (or `nguyendv02/ViMD_Dataset` 63 provinces)** with speed/EQ/noise augmentation, keeping `FLEURS vi_vn/validation` strictly held out as the cross-corpus benchmark.
+
+---
+
+## 5. Initial Synthetic Fixture Verification (CPU)
 
 - Dataset: `synthetic_fixture` (20 syllables, speaker-disjoint: 6 train / 2 dev / 2 test, NOT real speech)
 - Total params: `170,715` | CPU RTF: `0.0253`

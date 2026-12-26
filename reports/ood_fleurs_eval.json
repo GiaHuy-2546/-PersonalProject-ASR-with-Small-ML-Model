@@ -1,0 +1,78 @@
+{
+  "dataset": "google/fleurs (vi_vn/validation) — ZERO-SHOT OOD (trained on VIVOS only)",
+  "n_utts": 250,
+  "total_words": 6847,
+  "oov_rate_against_vivos_vocab": 0.0517,
+  "avg_pred_segs_per_ref_word": 1.0139,
+  "cpu_rtf": 0.0126,
+  "results": {
+    "B1_3class_word_v3": {
+      "wer": 0.7606,
+      "wer_edits": 5208,
+      "wer_total": 6847,
+      "cer": 0.5659
+    },
+    "B1_3class_char_ctc": {
+      "wer": 0.878,
+      "wer_edits": 6012,
+      "wer_total": 6847,
+      "cer": 0.5674
+    },
+    "B2_3class_word_v3_plus_LM": {
+      "wer": 0.7225,
+      "wer_edits": 4947,
+      "wer_total": 6847,
+      "cer": 0.5492
+    }
+  },
+  "sample_outputs": [
+    {
+      "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+      "B1_word": "một thường loại rộng vật nhiều vội và hồ không thuận hay ngày ngành xe và thì thời thì dùng khẩu vĩnh thường hà hùng hệ thuận xe thì một thịt thì hiện",
+      "B1_ctc": "một rường nọi gồn vận như vồi và hộ khôc hường hay ngày nàn xề và thì thời thệ hùng chụ vình hùn rà khùng thẹ thầi sen hì màt khị thì hệ",
+      "B2_lm": "một thường gọi động vật như vợ và hội không thường hay này làm xe và thì thời hiện dùng cầu bình thường là cũng thể phần sẽ thì học các thì hiện"
+    },
+    {
+      "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+      "B1_word": "điện thật về kinh nơi chúng không phải là sự thì thế cho điện thỏa diễn động động phải ngoài chợ và có cảnh những trong thoảng đạo nên việc kinh tìm và sự được",
+      "B1_ctc": "điện thở về kính nơi chung không phài làc sự ti thế cho điện tỏ dì độề tàn pảo ngài chợ vở ca tậmh nình tông thảng tợ đên vệi tinh tìm và sìm đợc",
+      "B2_lm": "điện thực về kinh nói chung không phải là sự thì thế cho điện khỏi diễn đồng tâm phải ngồi chờ và có cảnh những trong tháng tạo nên việc kinh tìm và hiện được"
+    },
+    {
+      "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+      "B1_word": "càng sản phẩm tủ công có thể được cổ đột cổ cũng một dù tù đời tuổi chuẩn trẻ hơn theo nhiều các sóc phòng sinh tượng được sự sức hàng mà",
+      "B1_ctc": "cản sac tòng tụ không có thể được cử độ cộ ũng mật dhều tù và cụ chủng chẻ hươn thư nhiệi các sợc phòng sng từng đợc sàn sực hàn mà",
+      "B2_lm": "các sản phẩm tuổi không có thể được cổ đầu cô cũng một dù thủ đã của chúng trẻ hơn thế nhiều các học phần sinh tượng được sự xuất thể bạn"
+    },
+    {
+      "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+      "B1_word": "sản là hàng sinh hiệu về hệ thì hẹp kịp bạn hệ trà",
+      "B1_ctc": "rản là hà sìn tệu về hệ thìn hét kiếp bạn hà xàn",
+      "B2_lm": "sẽ là hàng hiện hiểu về thể hiện hàng kế bạn hãy chào"
+    },
+    {
+      "ref": "bác sĩ moll nghĩ rằng một số bệnh nhân có thể đã bị lây rệp ở bệnh viện và ít nhất hai người là nhân viên y tế trong bệnh viện",
+      "B1_word": "phải sinh mình nghĩ dàng vực sự bệnh nhân cô thể đem bị là dẹp phát hà tình viện và cách nhiệt hàng ngồi là những vì nghiệp kể chân bình viện",
+      "B1_ctc": "tá sin mình nỉ dàn mậc sự bệnh nhan ca thể đem bị là dẹp víi hà tình viện và tánh nhữc hàng ngời là nhưng vì ị kể chân bình việ",
+      "B2_lm": "và sinh mình nghĩ dàng một sự bệnh nhân cơ thể đến bị là nhạc của hà tình viện và cách nhiệt hàng người là những vì nghiệp kể chân bình viện"
+    },
+    {
+      "ref": "tôi không biết bạn có nhận ra hay không nhưng hầu hết hàng hóa từ trung mỹ nhập khẩu vào nước này đều được miễn thuế",
+      "B1_word": "đèn cơ cùng biết bộ có những lê hiện thuận hồ hết theo thế từ dung muốn khẩu mơ lúc lê nhiều được muốn hỏi",
+      "B1_ctc": "ẹn cờ cùng vết bể có nhữ rề hữn khùng hồ hết then thế tỳ dung lự khẩu ngơ lớn nê nia được lún hế",
+      "B2_lm": "hiện cơ cùng biết bảo có những ra hiện không hầu hết hơn thế từ trung muốn khẩu người lúc lên nhiều được muốn hỏi"
+    },
+    {
+      "ref": "argentina nổi tiếng có một trong những đội bóng pô lô và cầu thủ giỏi nhất thế giới",
+      "B1_word": "ở em khi này nội có một trong những đòi vọng vô rồi cầu thủ dụng giúp thì như",
+      "B1_ctc": "ô nem ti nà nổi có một chong những đợ vỗng vô rọ cầu thủ dẫn nhấp thi dưn",
+      "B2_lm": "có em khi này nội có một trong những đòi vọng vào vào cầu thủ dụng giúp thì như"
+    },
+    {
+      "ref": "tỷ số chung cuộc là chiến thắng với cách biệt chỉ một điểm 21 20 chấm dứt chuỗi 15 trận toàn thắng của all blacks",
+      "B1_word": "tỉ sự chúng cuộc là chính hắn với khích việc chín một điểm hai mươi mua hai nhưng tuổi người lãnh dẫn tuổi thẳng của mình các",
+      "B1_ctc": "tỷ sự chúng cộn là chín hán với khích việc cỉ vột tiểm hếi mươ mốt hai mon dũn ngì lẫn cẫn tủ tẳnh củan ình các",
+      "B2_lm": "tỉ sự chung của là chính hắn với khách việc chỉ một điểm hai mươi một hai mươi của người lãnh trong tuổi thẳng của mình các"
+    }
+  ]
+}
