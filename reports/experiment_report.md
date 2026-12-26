@@ -77,7 +77,34 @@ After diagnosing TWO bugs in `B1` inference:
 
 ---
 
-## 3. Initial Synthetic Fixture Verification (CPU)
+## 3. MiniASR v3 — All 3 Upgrades (Official VIVOS Test, `760` utts, `7,722` syllables, Kaggle T4)
+
+Upgrades tested:
+1. **`BoundaryDetectorV3` (`96,451` params)**: 3-class frame head (`0=silence`, `1=inside_word`, `2=boundary`) — removes leading/trailing/internal silence natively without RMS heuristic.
+2. **`WordRecognizerV3` (`1,117,679` params, `vocab=2,836`, `min_freq=3`)**: midpoint segments + boundary jitter (`±25 ms`) + auxiliary per-word character CTC head (`weight=0.35`).
+3. **`SimpleNgramLM`**: interpolated unigram/bigram/trigram, `lm_weight=0.45` tuned **on dev only**.
+
+- **Total neural parameters**: **`1,214,130`** (`4.7 MB` total checkpoints!)
+
+| System (v3, official VIVOS test) | WER | Edits/Words | CER | Edits/Chars |
+|---|---:|---:|---:|---:|
+| `B0_oracle_bounds_word_v3` | `0.3912` | `3021 / 7722` | `0.2332` | `6018 / 25809` |
+| **`B1_3class_bounds_word_v3`** | **`0.4139`** | **`3196 / 7722`** | **`0.2510`** | **`6478 / 25809`** |
+| `B1_3class_bounds_char_CTC_only` | `0.5579` | `4308 / 7722` | `0.2809` | `7249 / 25809` |
+| **`B2_3class_bounds_word_v3_plus_NgramLM`** | **`0.3228`** | **`2493 / 7722`** | **`0.2074`** | **`5353 / 25809`** |
+
+### Full Progression Summary (`B1 -> B2` on 100% Predicted Boundaries!)
+| Version | B0 (oracle) | B1 (pred bounds) | B2 (+ LM/Context) | `B1 - B0` gap | Total params |
+|---|---:|---:|---:|---:|---:|
+| v2 old (no VAD, `pad=+30ms`) | `0.3260` | `0.8133` | `0.8183` | `+48.7%` | `1.70M` |
+| v2 + VAD trim (`pad=0.0ms`) | `0.3260` | `0.5825` | `0.5089` | `+25.7%` | `1.10M` |
+| **v3 (3-class + jitter + CTC + LM)** | `0.3912` | **`0.4139`** | **`0.3228`** | **`+2.27%`** | **`1.21M`** |
+
+> **Key insight for v4**: `BoundaryDetectorV3` nearly eliminated the `B1 - B0` gap (`48.7%` → **`2.27%`**!). Meanwhile, `B0_v3` (`0.3912`) was slightly higher than `B0_v2` (`0.3260`) because `CTC_WEIGHT=0.35`, `JITTER_MS=25ms`, and `min_freq=3` (`2,836` classes) diluted closed-set accuracy. Pairing `BoundaryDetectorV3` with a lighter `jitter ±10ms` / `min_freq=5` / lower `CTC_WEIGHT=0.10..0.15` (and a larger Vietnamese n-gram LM) should push **B2 well below `0.25` WER**!
+
+---
+
+## 4. Initial Synthetic Fixture Verification (CPU)
 
 - Dataset: `synthetic_fixture` (20 syllables, speaker-disjoint: 6 train / 2 dev / 2 test, NOT real speech)
 - Total params: `170,715` | CPU RTF: `0.0253`
