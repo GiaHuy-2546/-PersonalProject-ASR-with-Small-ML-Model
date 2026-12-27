@@ -1,4 +1,4 @@
-"""Demo web local cho **MiniASR v4** (64-Mel, ResConv + 3×BiGRU, 3.15M params, LM từ 26,746 câu đa nguồn!).
+"""Demo web local cho **MiniASR v6** (64-Mel, ResConv + 3×BiGRU, 3.22M params, đa vùng miền + nhiễu/nhạc thật).
 
 Chạy:
   .venv/bin/python scripts/11_demo_v4_web.py
@@ -37,34 +37,51 @@ _v3_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_v3_mod)
 
 
+def _resolve_model_files(model_dir: Path) -> dict:
+    for ver in ("v6", "v5", "v4"):
+        files = {
+            "version": ver,
+            "vocab": model_dir / f"{ver}_vocab.json",
+            "chars": model_dir / f"{ver}_chars.json",
+            "boundary": model_dir / f"boundary_{ver}_best.pt",
+            "word": model_dir / f"word_{ver}_best.pt",
+            "texts": model_dir / f"{ver}_train_texts.txt",
+        }
+        if all(files[k].exists() for k in ("vocab", "chars", "boundary", "word", "texts")):
+            return files
+    raise FileNotFoundError(f"Không tìm thấy đầy đủ file checkpoint v6/v5/v4 trong {model_dir}")
+
+
 class MiniASRv4Engine:
-    def __init__(self, v4_dir: Path) -> None:
-        self.w2i = json.loads((v4_dir / "v4_vocab.json").read_text(encoding="utf-8"))
+    def __init__(self, model_dir: Path) -> None:
+        files = _resolve_model_files(model_dir)
+        self.version = files["version"]
+        self.w2i = json.loads(files["vocab"].read_text(encoding="utf-8"))
         self.i2w = {int(v): k for k, v in self.w2i.items()}
         self.unk_id = self.w2i[UNK_TOKEN]
 
-        c2i = json.loads((v4_dir / "v4_chars.json").read_text(encoding="utf-8"))
+        c2i = json.loads(files["chars"].read_text(encoding="utf-8"))
         self.i2c = {int(v): k for k, v in c2i.items()}
 
         self.n_mels = 64
         self.ext = LogMelExtractor(sample_rate=16000, n_mels=self.n_mels, win_length_ms=25.0, hop_length_ms=10.0)
 
-        bc = torch.load(v4_dir / "boundary_v4_best.pt", map_location="cpu", weights_only=True)
+        bc = torch.load(files["boundary"], map_location="cpu", weights_only=True)
         self.bm = BoundaryDetectorV4(**bc["model_args"])
         self.bm.load_state_dict(bc["state_dict"])
         self.bm.eval()
 
-        wc = torch.load(v4_dir / "word_v4_best.pt", map_location="cpu", weights_only=True)
+        wc = torch.load(files["word"], map_location="cpu", weights_only=True)
         self.wm = WordRecognizerV4(**wc["model_args"])
         self.wm.load_state_dict(wc["state_dict"])
         self.wm.eval()
 
         self.lm = SimpleNgramLM(0.1, 0.3, 0.6)
-        sents = (v4_dir / "v4_train_texts.txt").read_text(encoding="utf-8").splitlines()
+        sents = files["texts"].read_text(encoding="utf-8").splitlines()
         self.lm.fit(sents)
 
         print(
-            f"[MiniASR v4 Engine] Ready on CPU | "
+            f"[MiniASR {self.version} Engine] Ready on CPU | "
             f"boundary={count_parameters(self.bm):,} | word+ctc={count_parameters(self.wm):,} | "
             f"vocab={len(self.w2i)} | LM sents={len(sents):,}"
         )
@@ -132,18 +149,16 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=7860)
-    parser.add_argument("--v4-dir", default="artifacts/kaggle_v4/miniasr_v4")
+    parser.add_argument("--model-dir", "--v4-dir", dest="model_dir", default="artifacts/kaggle_v6/miniasr_v6")
     args = parser.parse_args()
 
-    # Patch page title/subtitle to reflect MiniASR v4
+    engine = MiniASRv4Engine(ROOT / args.model_dir)
     _v3_mod.HTML_PAGE = (
         _v3_mod.HTML_PAGE
-        .replace("MiniASR v3", "MiniASR v4")
-        .replace("1.21M tham số neural", "3.15M tham số neural · VIVOS + FPT-FOSD + ViMD (26.7K câu) · 64-Mel")
+        .replace("MiniASR v3", f"MiniASR {engine.version}")
+        .replace("1.21M tham số neural", "3.22M tham số neural · VIVOS + FPT-FOSD + ViMD + FLEURS · Noise/Music")
         .replace("WordRecognizerV3", "WordRecognizerV4")
     )
-
-    engine = MiniASRv4Engine(ROOT / args.v4_dir)
     server = HTTPServer((args.host, args.port), _v3_mod.make_handler(engine))
     print(f"\n>>> Mở trình duyệt tại: http://localhost:{args.port}\n    (Ctrl+C để dừng)")
     try:

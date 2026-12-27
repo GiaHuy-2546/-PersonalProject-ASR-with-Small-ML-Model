@@ -1,0 +1,488 @@
+{
+  "base_checkpoint": "/kaggle/input/datasets/haophamnhan/miniasr-v5-checkpoint",
+  "replay_counts": {
+    "vivos": 6000,
+    "fpt_fosd": 6000,
+    "vimd": 2335,
+    "fleurs_train": 1800,
+    "total": 16135
+  },
+  "vimd_regions": {
+    "North": 1021,
+    "Central": 876,
+    "South": 438
+  },
+  "bg_bank": {
+    "noise_tr": 250,
+    "noise_ev": 80,
+    "music_tr": 160,
+    "music_ev": 60,
+    "babble_tr": 62
+  },
+  "vocab_size": 3461,
+  "parameters": {
+    "boundary_v6": 104131,
+    "word_v6": 3111922,
+    "total_neural": 3216053
+  },
+  "v5_baseline": {
+    "vivos_clean": {
+      "n_utts": 760,
+      "avg_seg_ratio": 1.0007,
+      "B1": {
+        "wer": 0.307,
+        "wer_edits": 2371,
+        "wer_total_words": 7722,
+        "cer": 0.1829,
+        "cer_edits": 4720,
+        "cer_total_chars": 25809
+      },
+      "B2_lm": {
+        "wer": 0.2178,
+        "wer_edits": 1682,
+        "wer_total_words": 7722,
+        "cer": 0.1356,
+        "cer_edits": 3500,
+        "cer_total_chars": 25809
+      },
+      "samples": [
+        {
+          "ref": "nửa vòng trái đất hơn bảy năm",
+          "B2": "nửa vòng trái đất hơn bảy năm"
+        },
+        {
+          "ref": "bốn chiếc trống đại phèng la",
+          "B2": "bốn chiếc trong đại xe là"
+        },
+        {
+          "ref": "của những thế lực hùng mạnh",
+          "B2": "của những thế là không mình"
+        },
+        {
+          "ref": "ông nhặt nó lên",
+          "B2": "ông nhạc nó lên"
+        }
+      ]
+    },
+    "fleurs_clean": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1046,
+      "B1": {
+        "wer": 0.5778,
+        "wer_edits": 3956,
+        "wer_total_words": 6847,
+        "cer": 0.403,
+        "cer_edits": 9484,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.5027,
+        "wer_edits": 3442,
+        "wer_total_words": 6847,
+        "cer": 0.356,
+        "cer_edits": 8377,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như vời và không có cổ mà thường hay này là xe anh và chỉ với các dụng cụ vẫn thường là trong ta người cũng sẽ là quan sát hai và các cái gian"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thay thế cho điện thoại di động bị tâm phải ngoài trời và có tầm những thông thoáng tháng đơn về tinh thì mới xây dụng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm thủ công có thể được coi là đầu cổ mặc dù tôi tài có chúng trẻ hơn nhất nhiều cái sản phẩm thường tự để sản xuất hàng lại"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là hai sinh nếu về nhà chính khi hát các bạn hát những hai tra"
+        }
+      ]
+    },
+    "fleurs_noise_10dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1396,
+      "B1": {
+        "wer": 0.6918,
+        "wer_edits": 4737,
+        "wer_total_words": 6847,
+        "cer": 0.4994,
+        "cer_edits": 11754,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.6248,
+        "wer_edits": 4278,
+        "wer_total_words": 6847,
+        "cer": 0.4585,
+        "cer_edits": 10791,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như vời và không không có hai thường hai này là xe và khi có cái dụng không vật hưởng trong ta hòa cũng sẽ là quan sát hai và các cái đề"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho điện thoại di động bị tâm phải ngoài trời và có tầm những thông thoáng phải nâng về tinh thể mới sinh dụng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm cũng không có thể được có là đầu có một chiều tối tại có chúng ông trẻ hơn nước nhiều cái sản phẩm thông tự để sản xuất hàng bạn"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là hai xe những người người chính vì hát các bạn thế năm hai tra"
+        }
+      ]
+    },
+    "fleurs_noise_5dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1596,
+      "B1": {
+        "wer": 0.7634,
+        "wer_edits": 5227,
+        "wer_total_words": 6847,
+        "cer": 0.5624,
+        "cer_edits": 13235,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.7078,
+        "wer_edits": 4846,
+        "wer_total_words": 6847,
+        "cer": 0.5294,
+        "cer_edits": 12460,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như rồi là và không không có hai hơn hai này là xe là và khi có cái dụng không được hưởng chúng ta hòa cũng sẽ đó này quan sát hai là các cái đề"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho điện thoại di động bị tâm phải ngoài trời và có tầm những thông thoáng phải nâng về tinh thể mới trình dụng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "cái sản phẩm cũng không có thể được có là đầu có một nhiều tôi tài có chúng ông sẽ hơn nước nhiều cái sát phẩm thông tự để sản xuất hàng là"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là hàng xe những người người kiểm khi hát và các bạn thế các động hàng tra"
+        }
+      ]
+    },
+    "fleurs_music_10dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1297,
+      "B1": {
+        "wer": 0.686,
+        "wer_edits": 4697,
+        "wer_total_words": 6847,
+        "cer": 0.4913,
+        "cer_edits": 11563,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.6229,
+        "wer_edits": 4265,
+        "wer_total_words": 6847,
+        "cer": 0.4549,
+        "cer_edits": 10705,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số là loài nhóm vẫn như rồi tới và có không có nó thường hay là nhận xe cũng và chế với cái không cầu bình thường hơn chúng ta cũng cũng sẽ để quan sát mình một cách thì về"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thay thế cho điện thoại di động mình thì tám tháng ngoài trời và có tầm những thông thấy thái lưng về tin thì mới thì người"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản thành tốt không có thể thực có ở đầu có ổn mặt nhiều tôi tài cơ chúng trẻ hơn cái nhiều cái sản phẩm tôi tượng để sản xuất hàng này"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là hàng sinh hiểu người nhà chính vì hát các bạn hết thì hai tra"
+        }
+      ]
+    },
+    "fleurs_music_5dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1826,
+      "B1": {
+        "wer": 0.8163,
+        "wer_edits": 5589,
+        "wer_total_words": 6847,
+        "cer": 0.6069,
+        "cer_edits": 14282,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.7714,
+        "wer_edits": 5282,
+        "wer_total_words": 6847,
+        "cer": 0.5798,
+        "cer_edits": 13645,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "làm sớm là loài động vẫn như mời tới vẫn không có tôi thường hay nói những xe một vài chế với cái không không vẫn là chúng ta cũng cũng sẽ để với sáng nó các cái này"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến thời với tình nói chung không phải là sự thay thế cho điện thoại di động như mình thì tâm phải ngoài trời và có tầm những năm thấy thẳng lên về tình tôi thì mới em mà"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản thành tốt không có thể thực có ở đầu có uống một nhiều là tôi tài cơ thống sẽ hơn với nhiều cái sản phẩm tôi tượng để sản xuất hàng này"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là hàng xem nếu như là chính vì hát các bản hiện hai ra"
+        }
+      ]
+    }
+  },
+  "v6_finetuned": {
+    "vivos_clean": {
+      "n_utts": 760,
+      "avg_seg_ratio": 1.0018,
+      "B1": {
+        "wer": 0.3099,
+        "wer_edits": 2393,
+        "wer_total_words": 7722,
+        "cer": 0.1831,
+        "cer_edits": 4725,
+        "cer_total_chars": 25809
+      },
+      "B2_lm": {
+        "wer": 0.2154,
+        "wer_edits": 1663,
+        "wer_total_words": 7722,
+        "cer": 0.1349,
+        "cer_edits": 3481,
+        "cer_total_chars": 25809
+      },
+      "samples": [
+        {
+          "ref": "nửa vòng trái đất hơn bảy năm",
+          "B2": "nửa vòng trái đất hơn bảy năm"
+        },
+        {
+          "ref": "bốn chiếc trống đại phèng la",
+          "B2": "bốn chiếc trong đại xe là"
+        },
+        {
+          "ref": "của những thế lực hùng mạnh",
+          "B2": "của những thế là không mình"
+        },
+        {
+          "ref": "ông nhặt nó lên",
+          "B2": "ông nhạc nói lên"
+        }
+      ]
+    },
+    "fleurs_clean": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1064,
+      "B1": {
+        "wer": 0.5852,
+        "wer_edits": 4007,
+        "wer_total_words": 6847,
+        "cer": 0.4066,
+        "cer_edits": 9570,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.5062,
+        "wer_edits": 3466,
+        "wer_total_words": 6847,
+        "cer": 0.3585,
+        "cer_edits": 8437,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như vời và không có cổ là thường hay nay nhà xe hai và chỉ tôi các dụng cụ vẫn thường là chúng ta là cũng sẽ là quan sát là một các cái gian"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho đến thời như động vì tâm phải ngoài trời và có tầm những thông thoáng tháng đơn về tinh thì mới xây dựng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm thủ công có thể được coi là đầu cổ mặc dù tôi tài của chúng trẻ hơn nhân nhiều cái sản phẩm thường tượng để sản xuất hàng lại"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó làm khai sinh nếu về nhà chính khi hát các bạn hát những người hai tra"
+        }
+      ]
+    },
+    "fleurs_noise_10dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1323,
+      "B1": {
+        "wer": 0.6844,
+        "wer_edits": 4686,
+        "wer_total_words": 6847,
+        "cer": 0.494,
+        "cer_edits": 11625,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.6191,
+        "wer_edits": 4239,
+        "wer_total_words": 6847,
+        "cer": 0.4524,
+        "cer_edits": 10647,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như vời và không không cổ như là thường hay này là xe và khi có cái dụng cao vật hơn chúng ta nó cũng sẽ quan sát và các thì đề"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho đến thời như động vì tâm phải ngoài trời và có tầm những thông thoáng phải nâng về tinh thể mới sinh dụng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm tốt công có thể thực có là đầu có một chiều tối tại có chúng trẻ hơn nước nhiều cái sản phẩm thông tự để sản xuất hàng lại"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó làm khai sinh hiểu về nhà chính khi hát các bạn khác năm hai tra"
+        }
+      ]
+    },
+    "fleurs_noise_5dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1571,
+      "B1": {
+        "wer": 0.7593,
+        "wer_edits": 5199,
+        "wer_total_words": 6847,
+        "cer": 0.5593,
+        "cer_edits": 13163,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.7037,
+        "wer_edits": 4818,
+        "wer_total_words": 6847,
+        "cer": 0.5228,
+        "cer_edits": 12304,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số loài động vật như rồi à và không không cổ như là hơn hai này là xe và khi có cái dụng vào vật hơn là chúng ta là bóng sẽ nó mang quan sát và các thì đề"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho đến thời như động vì tâm phải ngoài trời và có tầm những thông thoáng phải nâng về tinh thể mới sinh dụng được"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm của công có thể thực có là đầu có một chiều tôi tài của chúng anh trẻ hơn nước nhiều cái sau tháng thông tự để sản xuất hàng bạn"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó làm khai sinh những người người chính khi hát cho các bạn thế các cũng hàng tra"
+        }
+      ]
+    },
+    "fleurs_music_10dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1255,
+      "B1": {
+        "wer": 0.6679,
+        "wer_edits": 4573,
+        "wer_total_words": 6847,
+        "cer": 0.473,
+        "cer_edits": 11131,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.6042,
+        "wer_edits": 4137,
+        "wer_total_words": 6847,
+        "cer": 0.4372,
+        "cer_edits": 10290,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "một số của loài động vẫn như rồi và không có cổ nó thường hay nay những xe của vài chế với cái thông cầu bình thường cũng chúng ta cũng cũng sẽ đó quan sát một cách thì về"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho đến thời như động vì tâm phải ngoài trời và có tầm những thông thấy thái nâng về tinh thì mới sử địa người"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm tốt công có thể thực có là đầu có của một dù tôi tài cơ chúng trẻ hơn với nhiều cái sản phẩm tôi tượng để sẽ xuất hàng này"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là khăn sinh hiểu về nhà chính vì hát các bạn khác thì hai tra"
+        }
+      ]
+    },
+    "fleurs_music_5dB": {
+      "n_utts": 250,
+      "avg_seg_ratio": 1.1581,
+      "B1": {
+        "wer": 0.7765,
+        "wer_edits": 5317,
+        "wer_total_words": 6847,
+        "cer": 0.5705,
+        "cer_edits": 13425,
+        "cer_total_chars": 23534
+      },
+      "B2_lm": {
+        "wer": 0.7297,
+        "wer_edits": 4996,
+        "wer_total_words": 6847,
+        "cer": 0.5459,
+        "cer_edits": 12848,
+        "cer_total_chars": 23534
+      },
+      "samples": [
+        {
+          "ref": "một số loài động vật như voi và hươu cao cổ thường hay lại gần xe và chỉ với các dụng cụ bình thường chúng ta cũng sẽ quan sát một cách dễ dàng",
+          "B2": "con số là loài đầu vắng như mời tới và của các cổ tôi thường hay là những xe một vài chỉ với cái những cầu vẫn ở tư chúng ta cũng sẽ về và sát mới một cái hiện nghề"
+        },
+        {
+          "ref": "điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động vì bạn phải ở ngoài trời và phải có tầm nhìn thông thoáng thẳng đến vệ tinh thì mới sử dụng được",
+          "B2": "đến tham với tình nói chung không phải là sự thế thế cho đến thời với động nó đi thì cảm thấy mình chơi và có tầm những năm thấy thử lên về tin thì mới ở em mà"
+        },
+        {
+          "ref": "các sản phẩm thủ công có thể được coi là đồ cổ mặc dù tuổi đời của chúng trẻ hơn rất nhiều các sản phẩm tương tự được sản xuất hàng loạt",
+          "B2": "các sản phẩm tốt công nhân có thể thực có là đầu có uống một nhiều tôi cả cơ chúng sẽ hơn với những cái sản phẩm tôi tượng để sản xuất hàng này"
+        },
+        {
+          "ref": "sau đó lakkha singh giữ vai trò chính khi hát các bài hát bhajan",
+          "B2": "sau đó là khăn xem nếu như người chính vì hát các bạn khác thì hay ra"
+        }
+      ]
+    }
+  }
+}

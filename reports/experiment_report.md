@@ -142,7 +142,48 @@ To verify the user's real-mic observation that `MiniASR v3` overfits to VIVOS ac
 
 ---
 
-## 6. Initial Synthetic Fixture Verification (CPU)
+## 6. MiniASR v5 — True Multi-Dialect + Real Noise + Wide Speed (Kaggle T4)
+
+- Training data: **`28,719` utterances** (`10,719` VIVOS + `12,000` FPT-FOSD + **`3,500` ViMD** [`North=1,313 · Central=1,283 · South=904`] + `2,500` `FLEURS vi_vn/train`)
+- Model sizes: `BoundaryDetectorV4 = 104,131`, `WordRecognizerV4 = 3,111,922` (**total `3,216,053` params**, `vocab = 3,461`)
+- Augmentation bank: `real_noise_clips = 114` (`FluidInference/musan`), **`real_music_clips = 0`** (that HF mirror stripped `music/*.wav`), RIR reverb, EQ/tilt, speed `0.75x–1.25x`.
+- *Caveat*: `FLEURS vi_vn/validation` is now same-corpus (different split) because `fleurs_train` was included in training.
+
+| Benchmark | `avg_seg_ratio` | `B1` WER (CER) | **`B2` (+ LM) WER (CER)** |
+|---|---:|---:|---:|
+| **VIVOS test** (`760` utts, `7,722` words) | `1.0007` | `0.3070` (`0.1829`) | `0.2178` (`0.1356`) |
+| **FLEURS val clean** (`250` utts, `6,847` words) | `1.1046` | `0.5778` (`0.4030`) | `0.5027` (`0.3560`) |
+| **FLEURS val noisy 10dB** (`250` utts) | `1.1255` | `0.6563` (`0.4774`) | `0.5915` (`0.4374`) |
+
+---
+
+## 7. MiniASR v6 — Finetuned from v5 with Disjoint Real Noise, Real Music & Babble (Kaggle T4)
+
+Fixes over v5:
+1. Replaced stripped `FluidInference/musan` music with **disjoint real audio banks**:
+   - Real music: `livekit/musan-music` (`other-00000, 00001` train: `160` clips · `test-00000` eval: `60` clips)
+   - Real noise: `corypaik/musan` (`noise/train-00000` train: `250` clips · `noise/train-00001` eval: `80` clips)
+   - Babble / interfering speech: `corypaik/musan` (`speech/train-00000`: `62` clips)
+2. Fixed partial-word masking (`ignore_index = -100`) on 12s random crops of long ViMD utterances in `RobustBoundaryDataset`.
+3. Finetuned directly from v5 weights (`lr = 3e-4`, replay `16,135` utts: `6,000` VIVOS + `6,000` FPT-FOSD + `2,335` ViMD [`North=1,021 · Central=876 · South=438`] + `1,800` FLEURS train), selecting best checkpoints by composite score `0.4×clean + 0.3×noise + 0.3×music` on unseen noise/music.
+
+- Selected checkpoints: `boundary_v6_best.pt` (**epoch 2**, `dev_score=0.8849`), `word_v6_best.pt` (**epoch 12/12**, `dev_score=0.7545`: `clean=0.8159`, `noise=0.7154`, `music=0.7116`).
+
+### Exact Before/After Comparison (same unseen eval noise/music)
+| Condition | `v5` `seg` | `v6` `seg` | `v5` B2 WER (CER) | **`v6` B2 WER (CER)** | **Δ WER (pp)** |
+|---|---:|---:|---:|---:|---:|
+| **VIVOS clean** (`760` utts) | `1.0007` | `1.0018` | `0.2178` (`0.1356`) | **`0.2154` (`0.1349`)** | **`-0.24`** |
+| **FLEURS clean** (`250` utts) | `1.1046` | `1.1064` | **`0.5027` (`0.3560`)** | `0.5062` (`0.3585`) | `+0.35` |
+| **FLEURS noise 10dB** (unseen) | `1.1396` | `1.1323` | `0.6248` (`0.4585`) | **`0.6191` (`0.4524`)** | **`-0.57`** |
+| **FLEURS noise 5dB** (unseen) | `1.1596` | `1.1571` | `0.7078` (`0.5294`) | **`0.7037` (`0.5228`)** | **`-0.41`** |
+| **FLEURS music 10dB** (unseen) | `1.1297` | `1.1255` | `0.6229` (`0.4549`) | **`0.6042` (`0.4372`)** | **`-1.87`** |
+| **FLEURS music 5dB** (unseen) | `1.1826` | **`1.1581`** | `0.7714` (`0.5798`) | **`0.7297` (`0.5459`)** | **`-4.17`** |
+
+> Full JSON logs: `reports/kaggle_v5_summary.json`, `reports/kaggle_v6_summary.json`.
+
+---
+
+## 8. Initial Synthetic Fixture Verification (CPU)
 
 - Dataset: `synthetic_fixture` (20 syllables, speaker-disjoint: 6 train / 2 dev / 2 test, NOT real speech)
 - Total params: `170,715` | CPU RTF: `0.0253`

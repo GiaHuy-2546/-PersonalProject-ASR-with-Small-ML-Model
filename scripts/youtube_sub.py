@@ -1,4 +1,4 @@
-"""Tool YouTube -> ASR (MiniASR v4, word-by-word) -> phụ đề SRT (+ gắn trực tiếp vào video MP4).
+"""Tool YouTube -> ASR (MiniASR v6, word-by-word) -> phụ đề SRT (+ gắn trực tiếp vào video MP4).
 
 Tham khảo phần tải YouTube từ `Youtube_download/main.py` (dùng `yt-dlp` + `ffmpeg`).
 Hỗ trợ 2 chế độ:
@@ -160,34 +160,52 @@ def burn_subtitles_into_video(video_path: Path, srt_path: Path, out_video_path: 
     subprocess.run(cmd, check=True)
 
 
-class MiniASRv4Transcriber:
-    def __init__(self, v4_dir: Path) -> None:
-        self.w2i: Dict[str, int] = json.loads((v4_dir / "v4_vocab.json").read_text(encoding="utf-8"))
+def _resolve_model_files(model_dir: Path) -> Dict[str, Path]:
+    """Tự động nhận diện tiền tố file checkpoint v6 / v5 / v4 (cùng kiến trúc model_v4.py)."""
+    for ver in ("v6", "v5", "v4"):
+        files = {
+            "version": ver,
+            "vocab": model_dir / f"{ver}_vocab.json",
+            "chars": model_dir / f"{ver}_chars.json",
+            "boundary": model_dir / f"boundary_{ver}_best.pt",
+            "word": model_dir / f"word_{ver}_best.pt",
+            "texts": model_dir / f"{ver}_train_texts.txt",
+        }
+        if all(files[k].exists() for k in ("vocab", "chars", "boundary", "word", "texts")):
+            return files
+    raise FileNotFoundError(f"Không tìm thấy đầy đủ file checkpoint v6/v5/v4 trong {model_dir}")
+
+
+class MiniASRTranscriber:
+    def __init__(self, model_dir: Path) -> None:
+        files = _resolve_model_files(model_dir)
+        self.version = files["version"]
+        self.w2i: Dict[str, int] = json.loads(files["vocab"].read_text(encoding="utf-8"))
         self.i2w = {int(v): k for k, v in self.w2i.items()}
         self.unk_id = self.w2i[UNK_TOKEN]
 
-        c2i = json.loads((v4_dir / "v4_chars.json").read_text(encoding="utf-8"))
+        c2i = json.loads(files["chars"].read_text(encoding="utf-8"))
         self.i2c = {int(v): k for k, v in c2i.items()}
 
         self.n_mels = 64
         self.ext = LogMelExtractor(sample_rate=16000, n_mels=self.n_mels, win_length_ms=25.0, hop_length_ms=10.0)
 
-        bc = torch.load(v4_dir / "boundary_v4_best.pt", map_location="cpu", weights_only=True)
+        bc = torch.load(files["boundary"], map_location="cpu", weights_only=True)
         self.bm = BoundaryDetectorV4(**bc["model_args"])
         self.bm.load_state_dict(bc["state_dict"])
         self.bm.eval()
 
-        wc = torch.load(v4_dir / "word_v4_best.pt", map_location="cpu", weights_only=True)
+        wc = torch.load(files["word"], map_location="cpu", weights_only=True)
         self.wm = WordRecognizerV4(**wc["model_args"])
         self.wm.load_state_dict(wc["state_dict"])
         self.wm.eval()
 
         self.lm = SimpleNgramLM(0.1, 0.3, 0.6)
-        sents = (v4_dir / "v4_train_texts.txt").read_text(encoding="utf-8").splitlines()
+        sents = files["texts"].read_text(encoding="utf-8").splitlines()
         self.lm.fit(sents)
         print(
-            f"[MiniASR v4] Loaded on CPU | boundary={count_parameters(self.bm):,} "
-            f"| word+ctc={count_parameters(self.wm):,} | LM sents={len(sents):,}"
+            f"[MiniASR {self.version}] Loaded on CPU | boundary={count_parameters(self.bm):,} "
+            f"| word+ctc={count_parameters(self.wm):,} | vocab={len(self.w2i):,} | LM sents={len(sents):,}"
         )
 
     def _split_long_audio(self, audio: np.ndarray, sr: int = 16000, chunk_sec: float = 18.0) -> List[Tuple[float, np.ndarray]]:
@@ -279,11 +297,11 @@ class MiniASRv4Transcriber:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="YouTube -> MiniASR v4 -> SRT / hardsubbed MP4")
+    parser = argparse.ArgumentParser(description="YouTube -> MiniASR v6 -> SRT / hardsubbed MP4")
     parser.add_argument("--url", help="YouTube URL (if omitted, asks interactively)")
     parser.add_argument("--mode", choices=["video", "mp3"], default=None, help="video (MP4 + burn sub) or mp3 (audio + SRT)")
     parser.add_argument("--output-dir", default="outputs/youtube")
-    parser.add_argument("--v4-dir", default="artifacts/kaggle_v4/miniasr_v4")
+    parser.add_argument("--model-dir", "--v4-dir", dest="model_dir", default="artifacts/kaggle_v6/miniasr_v6")
     parser.add_argument("--lm-weight", type=float, default=0.45)
     parser.add_argument("--use-ctc", action="store_true", help="Use open-vocab char CTC instead of word+LM")
     parser.add_argument("--max-words-per-sub", type=int, default=10)
@@ -292,7 +310,7 @@ def main() -> None:
     url = (args.url or "").strip()
     if not url:
         print("=" * 52)
-        print("   MINIASR v4 — TẠO PHỤ ĐỀ YOUTUBE TỰ ĐỘNG")
+        print("   MINIASR v6 — TẠO PHỤ ĐỀ YOUTUBE TỰ ĐỘNG")
         print("=" * 52)
         url = input("👉 Nhập link YouTube: ").strip()
     if not url:
@@ -311,8 +329,8 @@ def main() -> None:
     print(f"🔊 Đang tách WAV 16 kHz mono -> {wav_path.name} ...")
     extract_wav_16k(media_path, wav_path)
 
-    engine = MiniASRv4Transcriber(ROOT / args.v4_dir)
-    print("🧠 Đang chạy MiniASR v4 (word-by-word trên CPU)...")
+    engine = MiniASRTranscriber(ROOT / args.model_dir)
+    print(f"🧠 Đang chạy MiniASR {engine.version} (word-by-word trên CPU)...")
     word_items, meta = engine.transcribe_wav(wav_path, lm_weight=args.lm_weight, use_ctc=args.use_ctc)
     cues = build_subtitle_cues(word_items, max_words=args.max_words_per_sub)
 
