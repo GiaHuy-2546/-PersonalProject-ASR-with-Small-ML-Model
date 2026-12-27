@@ -100,10 +100,12 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def find_stage1_dir() -> Path:
-    for p in Path("/kaggle/input").rglob("vivos_train.jsonl"):
-        return p.parent
-    raise FileNotFoundError("Could not find vivos_train.jsonl under /kaggle/input")
+def find_stage1_dir() -> Path | None:
+    root = Path("/kaggle/input")
+    if root.exists():
+        for p in root.rglob("vivos_train.jsonl"):
+            return p.parent
+    return None
 
 
 # ======================
@@ -667,47 +669,84 @@ def main() -> None:
     # 1. Noise & Music bank
     noise_clips, music_clips = load_noise_banks()
 
-    # 2. VIVOS aligned manifests
-    v_train = load_jsonl(s1_dir / "vivos_train.jsonl")
-    v_dev = load_jsonl(s1_dir / "vivos_dev.jsonl")
-    v_test = load_jsonl(s1_dir / "vivos_test.jsonl")
-
-    vivos_lookup: Dict[Tuple[str, str], np.ndarray] = {}
-    for sh in [f"default/train/000{i}.parquet" for i in range(4)] + ["default/test/0000.parquet"]:
-        pq_path = hf_hub_download("AILAB-VNUHCM/vivos", sh, repo_type="dataset", revision="refs/convert/parquet")
-        tbl = pq.read_table(pq_path)
-        for i in range(tbl.num_rows):
-            spk = str(tbl["speaker_id"][i].as_py()).strip()
-            txt = normalize_vietnamese(str(tbl["sentence"][i].as_py() or ""))
-            raw = tbl["audio"][i].as_py().get("bytes")
-            try:
-                wav, sr = sf.read(io.BytesIO(raw), dtype="float32")
-            except Exception:
-                continue
-            if wav.ndim > 1: wav = wav.mean(axis=1)
-            vivos_lookup[(spk, txt)] = resample_linear(wav, sr, SAMPLE_RATE)
-
-    wav_store: Dict[str, np.ndarray] = {}
-    def ingest_vivos(recs, prefix):
-        out = []
-        for r in recs:
-            w = vivos_lookup.get((r["speaker"], r["text"]))
-            if w is None: continue
-            key = f"{prefix}_{r['id']}"
-            wav_store[key] = w
-            out.append({"id": key, "text": r["text"], "source": "vivos", "units": r["units"]})
-        return out
-
-    all_train = ingest_vivos(v_train, "vt")
-    vivos_dev_recs = ingest_vivos(v_dev, "vd")
-    vivos_test_recs = ingest_vivos(v_test, "ve")
-    del vivos_lookup
-
-    # 3. Align FPT-FOSD + ViMD (24 shards, dur<=40s!) + FLEURS vi_vn/train
+    # 2. Load offline aligner on GPU (used for FPT/ViMD/FLEURS, and also VIVOS if no pre-aligned dataset attached)
     align_name = "nguyenvulebinh/wav2vec2-base-vietnamese-250h"
     proc = Wav2Vec2Processor.from_pretrained(align_name)
     amodel = Wav2Vec2ForCTC.from_pretrained(align_name).to(DEVICE); amodel.eval()
     avocab = proc.tokenizer.get_vocab(); blank_id = int(proc.tokenizer.pad_token_id); delim = proc.tokenizer.word_delimiter_token or "|"
+
+    # 3. VIVOS train / dev / test (self-contained fallback if Stage 1 dataset is not attached)
+    wav_store: Dict[str, np.ndarray] = {}
+    if s1_dir is not None:
+        print(f"[VIVOS] Reusing pre-aligned manifests from {s1_dir}")
+        v_train = load_jsonl(s1_dir / "vivos_train.jsonl")
+        v_dev = load_jsonl(s1_dir / "vivos_dev.jsonl")
+        v_test = load_jsonl(s1_dir / "vivos_test.jsonl")
+
+        vivos_lookup: Dict[Tuple[str, str], np.ndarray] = {}
+        for sh in [f"default/train/000{i}.parquet" for i in range(4)] + ["default/test/0000.parquet"]:
+            pq_path = hf_hub_download("AILAB-VNUHCM/vivos", sh, repo_type="dataset", revision="refs/convert/parquet")
+            tbl = pq.read_table(pq_path)
+            for i in range(tbl.num_rows):
+                spk = str(tbl["speaker_id"][i].as_py()).strip()
+                txt = normalize_vietnamese(str(tbl["sentence"][i].as_py() or ""))
+                raw = tbl["audio"][i].as_py().get("bytes")
+                try:
+                    wav, sr = sf.read(io.BytesIO(raw), dtype="float32")
+                except Exception:
+                    continue
+                if wav.ndim > 1: wav = wav.mean(axis=1)
+                vivos_lookup[(spk, txt)] = resample_linear(wav, sr, SAMPLE_RATE)
+
+        def ingest_vivos(recs, prefix):
+            out = []
+            for r in recs:
+                w = vivos_lookup.get((r["speaker"], r["text"]))
+                if w is None: continue
+                key = f"{prefix}_{r['id']}"
+                wav_store[key] = w
+                out.append({"id": key, "text": r["text"], "source": "vivos", "units": r["units"]})
+            return out
+
+        all_train = ingest_vivos(v_train, "vt")
+        vivos_dev_recs = ingest_vivos(v_dev, "vd")
+        vivos_test_recs = ingest_vivos(v_test, "ve")
+        del vivos_lookup
+    else:
+        print("[VIVOS] No pre-aligned Stage 1 dataset found -> downloading & aligning VIVOS directly on GPU...")
+        v_tr_all = load_and_align_hf(
+            "AILAB-VNUHCM/vivos", [f"default/train/000{i}.parquet" for i in range(4)],
+            12000, "vivos_tr", amodel, avocab, blank_id, delim, revision="refs/convert/parquet", max_dur_sec=16.0,
+        )
+        v_te_all = load_and_align_hf(
+            "AILAB-VNUHCM/vivos", ["default/test/0000.parquet"],
+            1000, "vivos_te", amodel, avocab, blank_id, delim, revision="refs/convert/parquet", max_dur_sec=16.0,
+        )
+        # Hold out ~10% deterministic split as dev
+        rng_v = random.Random(SEED)
+        idx_all = list(range(len(v_tr_all)))
+        rng_v.shuffle(idx_all)
+        n_dev = max(200, int(0.08 * len(v_tr_all)))
+        dev_set = set(idx_all[:n_dev])
+        v_train, v_dev, v_test = [], [], v_te_all
+        for i, r in enumerate(v_tr_all):
+            wav, _ = sf.read(r["wav_path"], dtype="float32")
+            wav_store[r["id"]] = wav
+            item = {"id": r["id"], "text": r["text"], "source": "vivos", "units": r["units"]}
+            if i in dev_set:
+                v_dev.append(item)
+            else:
+                v_train.append(item)
+        all_train = list(v_train)
+        vivos_dev_recs = list(v_dev)
+        vivos_test_recs = []
+        for r in v_te_all:
+            wav, _ = sf.read(r["wav_path"], dtype="float32")
+            wav_store[r["id"]] = wav
+            vivos_test_recs.append({"id": r["id"], "text": r["text"], "source": "vivos", "units": r["units"]})
+        print(f"[VIVOS] Self-aligned: train={len(v_train)} dev={len(v_dev)} test={len(vivos_test_recs)}")
+
+    # 4. Align FPT-FOSD + ViMD (24 shards, dur<=40s!) + FLEURS vi_vn/train
 
     fpt_recs = load_and_align_hf("doof-ferb/fpt_fosd", ["data/train-00000-of-00002.parquet", "data/train-00001-of-00002.parquet"], MAX_FPT_UTTS, "fpt", amodel, avocab, blank_id, delim, max_dur_sec=20.0)
 

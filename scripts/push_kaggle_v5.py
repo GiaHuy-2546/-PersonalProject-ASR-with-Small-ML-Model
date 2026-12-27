@@ -11,12 +11,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
+load_dotenv(ROOT / ".env", override=True)
 
-token = os.getenv("KAGGLE_API_TOKEN", "").strip()
+token = (os.getenv("KAGGLE_API_TOKEN") or os.getenv("KAGGLE_API_KEY") or "").strip()
 username = (os.getenv("KAGGLE_USERNAME") or os.getenv("username") or "").strip()
 if not token or not username:
-    raise SystemExit("Missing KAGGLE_API_TOKEN or username in .env")
+    raise SystemExit("Missing KAGGLE_API_TOKEN/KAGGLE_API_KEY or username in .env")
 
 os.environ["KAGGLE_API_TOKEN"] = token
 os.environ["KAGGLE_USERNAME"] = username
@@ -26,7 +26,6 @@ from kaggle.api.kaggle_api_extended import KaggleApi
 api = KaggleApi()
 api.authenticate()
 
-DS_ID = f"{username}/miniasr-vivos-stage1-artifacts"
 KERNEL_ID = f"{username}/miniasr-v5-robust-gpu"
 action = sys.argv[1] if len(sys.argv) > 1 else "push"
 
@@ -45,7 +44,7 @@ if action == "push":
         "is_private": True,
         "enable_gpu": True,
         "enable_internet": True,
-        "dataset_sources": [DS_ID],
+        "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
     }
