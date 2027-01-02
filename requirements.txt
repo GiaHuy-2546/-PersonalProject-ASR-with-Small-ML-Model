@@ -4,6 +4,7 @@ torchaudio>=2.5
 numpy>=1.26
 scipy>=1.13
 soundfile>=0.12
+deepfilternet-slim>=0.1.0
 PyYAML>=6.0
 pytest>=8.0
 

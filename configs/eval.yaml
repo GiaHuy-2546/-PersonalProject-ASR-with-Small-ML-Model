@@ -1,9 +1,0 @@
-# Config for 07_evaluate.py
-device: cpu
-manifest_test: data/manifests/test.jsonl
-infer_config: configs/infer.yaml
-candidates_test: artifacts/candidates/test_candidates.jsonl
-output_json: artifacts/eval_results.json
-output_csv: artifacts/eval_results.csv
-report_path: reports/experiment_report.md
-tolerances_ms: [50.0, 100.0]
